@@ -4,12 +4,11 @@ import lombok.RequiredArgsConstructor;
 import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.service.UserService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("api/users")
 public class UserController {
