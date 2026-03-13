@@ -2,28 +2,28 @@ package org.nttdata.backend.model;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Entity
-@Table(name = "users")
-@Getter
-@Setter
-@AllArgsConstructor
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Data
+@Entity
+@Table(name = "Users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int userID;
-
-    @Column(unique = true, nullable = false)
+    private Long userId;
+    @NonNull
+    @Column(unique = true)
     private String username;
-
-    @Column(nullable = false)
+    @NonNull
+    @Size(min = 6, max = 50)
     private String password;
-
     @Enumerated(EnumType.STRING)
     private Role role;
-
-    @Column(unique = true, nullable = false)
     private String phoneNumber;
-
 
 }
