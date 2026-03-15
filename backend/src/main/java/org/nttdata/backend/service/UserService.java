@@ -7,19 +7,24 @@ import org.nttdata.backend.model.User;
 import org.nttdata.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final static Logger LOGGER = LoggerFactory.getLogger(UserService.class.getName());
+    private final PasswordEncoder passwordEncoder;
 
     public Long save(UserDTO userDTO){
-        User user = userRepository.save(UserMapper.mapUserDTOToUser(userDTO));
+        User user = UserMapper.mapUserDTOToUser(userDTO);
+        user.setPassword(Objects.requireNonNull(passwordEncoder.encode(user.getPassword())));
+        userRepository.save(user);
         LOGGER.debug("user with id {} was inserted in db", user.getUserId());
         return user.getUserId();
     }
@@ -37,8 +42,12 @@ public class UserService {
     }
 
     public void delete(Long id){
-        User user = UserMapper.mapUserDTOToUser(getUserById(id));
-        userRepository.delete(user);
+        if (userRepository.findById(id).isEmpty()){
+            LOGGER.error("user with id {} was not found", id);
+            throw new NoSuchElementException("user not found");
+        }
+
+        userRepository.deleteById(id);
         LOGGER.info("user with id {} was deleted successfully", id);
 
     }

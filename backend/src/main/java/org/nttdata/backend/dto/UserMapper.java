@@ -20,7 +20,7 @@ public class UserMapper {
 
     public static User mapUserDTOToUser(UserDTO userDTO){
         return User.builder().
-                userId(userDTO.userId()).
+                //userId(userDTO.userId()).
                 username(userDTO.username()).
                 password(userDTO.password()).
                 role(userDTO.role()).

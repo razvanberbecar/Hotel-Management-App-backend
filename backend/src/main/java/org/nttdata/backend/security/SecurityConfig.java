@@ -28,12 +28,10 @@ public class SecurityConfig {
                         .loginProcessingUrl("/api/auth/login")
                         .permitAll()
                         .successHandler((request, response, authentication)->{
-                            System.out.println("user" + authentication.getName() + " logged in successfully");
                             response.setStatus(200);
                             response.getWriter().write("Login successful");
                         })
                         .failureHandler((request, response, exception)->{
-                            System.out.println("Login failed" + exception.getMessage());
                             response.setStatus(401);
                             response.getWriter().write("Login failed");
                         })
@@ -41,7 +39,6 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")
                         .logoutSuccessHandler((request, response, authentication)->{
-                            System.out.println("logged out successfully");
                             response.setStatus(200);
                             response.getWriter().write("Logout successful");
                         })

@@ -37,12 +37,12 @@ public class UserController {
     }
 
     @PutMapping("update/{id}")
-    public ResponseEntity<UserDTO> createUser(@PathVariable Long id, @RequestBody UserDTO userDTO){
+    public ResponseEntity<UserDTO> updateUser(@PathVariable Long id, @RequestBody UserDTO userDTO){
         return ResponseEntity.ok(userService.update(id,userDTO));
     }
 
     @DeleteMapping("delete/{id}")
-    public ResponseEntity<?> createUser(@PathVariable Long id){
+    public ResponseEntity<?> deleteUser(@PathVariable Long id){
         userService.delete(id);
         return ResponseEntity.noContent().build();
     }

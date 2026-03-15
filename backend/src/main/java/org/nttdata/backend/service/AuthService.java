@@ -17,11 +17,12 @@ public class AuthService {
     public void registerUser(UserRegistrationDTO registrationDTO){
         if (userRepository.findByUsername(registrationDTO.getUsername()).isPresent())
             throw new RuntimeException("Username already exists");
-        User user=new User();
-        user.setUsername(registrationDTO.getUsername());
-        user.setPassword(passwordEncoder.encode(registrationDTO.getPassword()));
-        user.setPhoneNumber(registrationDTO.getPhoneNumber());
-        user.setRole(Role.USER);
+        User user= User.builder()
+                .username(registrationDTO.getUsername())
+                .password(passwordEncoder.encode(registrationDTO.getPassword()))
+                .role(Role.USER)
+                .phoneNumber(registrationDTO.getPhoneNumber())
+                .build();
         userRepository.save(user);
     }
 }

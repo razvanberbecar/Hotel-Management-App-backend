@@ -20,7 +20,7 @@ public class User {
     @Column(unique = true)
     private String username;
     @NonNull
-    @Size(min = 6, max = 50)
+    @Size(min = 6, max = 100)
     private String password;
     @Enumerated(EnumType.STRING)
     private Role role;
