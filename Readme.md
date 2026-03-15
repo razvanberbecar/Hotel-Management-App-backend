@@ -25,7 +25,6 @@ docker ps
 Pentru a suporta sistemul de securitate, am actualizat următoarele componente partajate:
 
 * **User Entity:** Am schimbat tipul ID-ului în `Long` și am mărit limita parolei la `100` caractere pentru hash-ul BCrypt.
-* **Role System:** Am implementat enum-ul `Role` (USER, ADMIN).
 * **Data Initializer:** La pornire, aplicația creează automat un cont de Admin dacă nu există unul deja.
     * **User:** `admin`
     * **Password:** `admin`
