@@ -56,7 +56,7 @@ Welcome to the admin dashboard!
 
 ## 📖 Documentație API (Swagger)
 
-Toate endpoint-urile pot fi testate interactiv aici:
+Toate endpoint-urile pot fi testate interactiv aici (trebuie sa fii logat):
 🔗 [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
 
 ***
