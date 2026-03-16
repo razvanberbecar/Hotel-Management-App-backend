@@ -3,13 +3,13 @@ package org.nttdata.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.service.UserService;
+import org.nttdata.backend.service.UserServiceImpl;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("api/users")
 public class UserController {
@@ -38,12 +38,12 @@ public class UserController {
     }
 
     @PutMapping("update/{id}")
-    public ResponseEntity<UserDTO> createUser(@PathVariable Long id, @RequestBody UserDTO userDTO){
+    public ResponseEntity<UserDTO> updateUser(@PathVariable Long id, @RequestBody UserDTO userDTO){
         return ResponseEntity.ok(userService.update(id,userDTO));
     }
 
     @DeleteMapping("delete/{id}")
-    public ResponseEntity<?> createUser(@PathVariable Long id){
+    public ResponseEntity<?> deleteUser(@PathVariable Long id){
         userService.delete(id);
         return ResponseEntity.noContent().build();
     }
