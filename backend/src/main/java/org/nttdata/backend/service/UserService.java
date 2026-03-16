@@ -1,6 +1,5 @@
 package org.nttdata.backend.service;
 
-import lombok.RequiredArgsConstructor;
 import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.dto.UserMapper;
 import org.nttdata.backend.model.User;
@@ -28,10 +27,9 @@ public class UserService {
         LOGGER.debug("user with id {} was inserted in db", user.getUserId());
         return user.getUserId();
     }
-
-    public UserDTO update(Long id, UserDTO userDTO){
+  
+   public UserDTO update(Long id, UserDTO userDTO){
         User user = UserMapper.mapUserDTOToUser(getUserById(id));
-
         if(userDTO.password() != null){user.setPassword(userDTO.password());}
         if(userDTO.role() != null){user.setRole(userDTO.role());}
         if(userDTO.phoneNumber() != null){user.setPhoneNumber(userDTO.phoneNumber());}
