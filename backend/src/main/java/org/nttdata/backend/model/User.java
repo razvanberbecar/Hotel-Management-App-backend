@@ -1,4 +1,6 @@
 package org.nttdata.backend.model;
+import jakarta.persistence.*;
+import lombok.*;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;

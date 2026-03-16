@@ -1,16 +1,68 @@
 package org.nttdata.backend.service;
 
 import org.nttdata.backend.dto.UserDTO;
+import org.nttdata.backend.dto.UserMapper;
+import org.nttdata.backend.model.User;
+import org.nttdata.backend.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 
-public interface UserService {
-     Long save(UserDTO userDTO);
-     UserDTO update(Long id, UserDTO userDTO);
+@Service
+@RequiredArgsConstructor
+public class UserService {
+    private final UserRepository userRepository;
+    private final static Logger LOGGER = LoggerFactory.getLogger(UserService.class.getName());
+    private final PasswordEncoder passwordEncoder;
 
-     void delete(Long id);
+    public Long save(UserDTO userDTO){
+        User user = UserMapper.mapUserDTOToUser(userDTO);
+        user.setPassword(Objects.requireNonNull(passwordEncoder.encode(user.getPassword())));
+        userRepository.save(user);
+        LOGGER.debug("user with id {} was inserted in db", user.getUserId());
+        return user.getUserId();
+    }
+  
+   public UserDTO update(Long id, UserDTO userDTO){
+        User user = UserMapper.mapUserDTOToUser(getUserById(id));
+        if(userDTO.password() != null){user.setPassword(userDTO.password());}
+        if(userDTO.role() != null){user.setRole(userDTO.role());}
+        if(userDTO.phoneNumber() != null){user.setPhoneNumber(userDTO.phoneNumber());}
 
-     List<UserDTO> findAll();
+        User updatedUser = userRepository.save(user);
+        LOGGER.info("user with id {} was updated successfully", id);
+        return UserMapper.mapUserToUserDTO(updatedUser);
+    }
 
-     UserDTO getUserById(Long id);
+    public void delete(Long id){
+        if (userRepository.findById(id).isEmpty()){
+            LOGGER.error("user with id {} was not found", id);
+            throw new NoSuchElementException("user not found");
+        }
+
+        userRepository.deleteById(id);
+        LOGGER.info("user with id {} was deleted successfully", id);
+
+    }
+
+    public List<UserDTO> findAll(){
+        List<User> userList = userRepository.findAll();
+        LOGGER.info("found all users in db");
+        return UserMapper.mapUserListToUserDTOList(userList);
+    }
+
+    public UserDTO getUserById(Long id){
+        User user = userRepository.findById(id).orElse(null);
+        if (user == null){
+            LOGGER.error("user with id {} was not found", id);
+            throw new NoSuchElementException(User.class.getSimpleName() + " with id " + id + " was not found");
+        }
+        LOGGER.info("found user with id {} ", id);
+        return UserMapper.mapUserToUserDTO(user);
+    }
 }
