@@ -3,7 +3,6 @@ package org.nttdata.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.service.UserService;
-import org.nttdata.backend.service.UserServiceImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
