@@ -132,6 +132,11 @@ public class RoomService {
         if (roomDTO.getRoomNumber() == null || roomDTO.getRoomNumber().isBlank()) {
             throw new ResponseStatusException(BAD_REQUEST, "Room number is required");
         }
+
+        String normalizedRoomNumber = normalizeRoomNumber(roomDTO.getRoomNumber());
+        if (!normalizedRoomNumber.matches("\\d+")) {
+            throw new ResponseStatusException(BAD_REQUEST, "Room number must contain digits only");
+        }
     }
 
     private void validateSearchFilters(Integer minCapacity, BigDecimal maxPrice) {
@@ -149,6 +154,6 @@ public class RoomService {
     }
 
     private String normalizeRoomNumber(String roomNumber) {
-        return roomNumber.trim().toUpperCase();
+        return roomNumber.trim();
     }
 }
