@@ -8,6 +8,7 @@ import org.springframework.cglib.core.Local;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -24,10 +25,13 @@ public class Booking {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Long bookingId;
 
-    @OneToMany
-    @JoinColumn(name = "room_id")
-    @NonNull
-    private List<Room> rooms;
+    @ManyToMany()
+    @JoinTable(
+            name = "rooms_bookings",
+            joinColumns = @JoinColumn(name="bookingId"),
+            inverseJoinColumns = @JoinColumn(name="roomId")
+    )
+    private List<Room> rooms= new ArrayList<>();
 
     @OneToOne
     @NonNull

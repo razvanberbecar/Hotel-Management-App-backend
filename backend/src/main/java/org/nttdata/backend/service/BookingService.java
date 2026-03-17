@@ -38,6 +38,7 @@ public class BookingService {
     }
 
     public BookingDTO createBooking(BookingDTO bookingDTO){
+        //TODO: Figure out overlapping dates!!
 
         // 1. Fetch the actual managed User entity
         User user = userRepository.findById(bookingDTO.getUser().userId())

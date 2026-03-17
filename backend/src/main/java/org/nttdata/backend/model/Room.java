@@ -2,6 +2,8 @@ package org.nttdata.backend.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(
@@ -27,6 +29,9 @@ public class Room {
 
     @Column(nullable = false)
     private boolean petFriendly;
+
+    @ManyToMany(mappedBy = "rooms")
+    private List<Booking> bookings = new ArrayList<>();
 
     public Room() {
     }
@@ -76,5 +81,13 @@ public class Room {
 
     public void setPetFriendly(boolean petFriendly) {
         this.petFriendly = petFriendly;
+    }
+
+    public List<Booking> getBookings() {
+        return bookings;
+    }
+
+    public void setBookings(List<Booking> bookings) {
+        this.bookings = bookings;
     }
 }
