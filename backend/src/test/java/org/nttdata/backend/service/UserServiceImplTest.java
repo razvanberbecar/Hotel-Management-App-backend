@@ -9,6 +9,7 @@ import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.model.Role;
 import org.nttdata.backend.model.User;
 import org.nttdata.backend.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,8 +23,12 @@ class UserServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
-    private UserServiceImpl userService;
+    private UserService userService;
+
 
     @Test
     void shouldSaveUser() {
@@ -37,6 +42,7 @@ class UserServiceImplTest {
         user.setRole(Role.ADMIN);
         user.setPhoneNumber("0712345678");
 
+        when(passwordEncoder.encode("password")).thenReturn("encoded");
         when(userRepository.save(any(User.class))).thenReturn(user);
 
         Long id = userService.save(dto);
@@ -107,7 +113,6 @@ class UserServiceImplTest {
 
     @Test
     void shouldDeleteUser() {
-
         User user = new User();
         user.setUserId(1L);
         user.setUsername("admin");
@@ -117,7 +122,7 @@ class UserServiceImplTest {
 
         userService.delete(1L);
 
-        verify(userRepository).delete(any(User.class));
+        verify(userRepository).deleteById(1L);
     }
 
     @Test
