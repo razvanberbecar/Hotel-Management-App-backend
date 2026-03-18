@@ -1,5 +1,5 @@
 package org.nttdata.backend.service;
-
+import java.lang.Math;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.print.Book;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,14 +40,25 @@ public class BookingService {
     }
 
     public BookingDTO createBooking(BookingDTO bookingDTO){
-        //TODO: Figure out overlapping dates!!
 
-        // 1. Fetch the actual managed User entity
         User user = userRepository.findById(bookingDTO.getUser().userId())
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
 
-        // 2. Fetch the actual managed Room entities from the DB
         List<Room> rooms = roomRepository.findAllById(bookingDTO.getRoomIds());
+
+        for(Room room: rooms){
+            List<Booking> bookings=room.getBookings();
+            for (Booking b : bookings) {
+                boolean overlaps = bookingDTO.getCheckInDate().isBefore(b.getCheckOutDate())
+                        && bookingDTO.getCheckOutDate().isAfter(b.getCheckInDate());
+
+                if (overlaps) {
+                    throw new ResponseStatusException(BAD_REQUEST,
+                            "Room " + room.getRoomNumber() + " is not available for the selected dates");
+                }
+            }
+        }
+
         Booking booking=new Booking();
         booking.setUser(user);
         booking.setRooms(rooms);
@@ -72,22 +85,31 @@ public class BookingService {
         Booking booking = bookingRepository.findById(oldId)
                 .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Booking not found"));
 
-        // 1. Fetch managed User
         User managedUser = userRepository.findById(bookingDTO.getUser().userId())
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
 
-        // 2. Fetch managed Rooms and wrap in a MUTABLE ArrayList
-        List<Room> managedRooms = new ArrayList<>(roomRepository.findAllById(bookingDTO.getRoomIds()));
+        // Extract room IDs from the rooms list if roomIds is empty
+        List<Long> roomIds = bookingDTO.getRoomIds();
+        if (roomIds == null || roomIds.isEmpty()) {
+            roomIds = bookingDTO.getRooms().stream()
+                    .map(RoomDTO::getRoomID)
+                    .toList();
+        }
 
-        // 3. Update the fields
+        List<Room> managedRooms = roomRepository.findAllById(roomIds);
+
         booking.setCheckInDate(bookingDTO.getCheckInDate());
         booking.setCheckOutDate(bookingDTO.getCheckOutDate());
         booking.setUser(managedUser);
-        booking.setRooms(managedRooms); // Hibernate is happy with ArrayList
+
+        booking.getRooms().clear();
+        booking.getRooms().addAll(managedRooms);
 
         bookingRepository.save(booking);
         return BookingMapper.bookingToBookingDTO(booking);
     }
+
+
 
     public BookingDTO getBookingById(Long bookingId){
         return bookingRepository.findById(bookingId).map(BookingMapper::bookingToBookingDTO).

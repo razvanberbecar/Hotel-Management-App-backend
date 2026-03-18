@@ -25,7 +25,7 @@ public class Booking {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Long bookingId;
 
-    @ManyToMany()
+    @ManyToMany( )
     @JoinTable(
             name = "rooms_bookings",
             joinColumns = @JoinColumn(name="bookingId"),
@@ -33,7 +33,7 @@ public class Booking {
     )
     private List<Room> rooms= new ArrayList<>();
 
-    @OneToOne
+    @ManyToOne
     @NonNull
     @JoinColumn(name = "user_id")
     private User user;

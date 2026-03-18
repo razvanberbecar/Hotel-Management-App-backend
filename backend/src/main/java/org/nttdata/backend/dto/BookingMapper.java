@@ -29,15 +29,15 @@ public class BookingMapper {
     public static Booking bookingDTOToBooking(BookingDTO bookingDTO){
         if(bookingDTO==null){
             return null;
-        }
-        Booking booking = new Booking();
+        }Booking booking = new Booking();
         booking.setBookingId(bookingDTO.getBookingId());
         booking.setCheckInDate(bookingDTO.getCheckInDate());
         booking.setCheckOutDate(bookingDTO.getCheckOutDate());
         booking.setRooms(bookingDTO.getRooms().stream()
                 .map(roomDTO -> new Room(roomDTO.getPrice(), roomDTO.getCapacity(), roomDTO.getRoomNumber(), roomDTO.isPetFriendly()))
                 .toList());
-        booking.setUser(new User(bookingDTO.getUser().userId(), bookingDTO.getUser().username(), bookingDTO.getUser().password(), bookingDTO.getUser().role(), bookingDTO.getUser().phoneNumber()));
+        // Don't create User here - service will set the managed entity
         return booking;
     }
+
 }
