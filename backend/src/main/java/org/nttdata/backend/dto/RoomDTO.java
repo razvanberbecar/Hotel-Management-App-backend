@@ -22,6 +22,15 @@ public class RoomDTO {
         this.petFriendly = petFriendly;
     }
 
+    public Room toEntity() {
+        return new Room(
+                this.price,
+                this.capacity,
+                this.roomNumber,
+                this.petFriendly
+        );
+    }
+
     public static RoomDTO fromEntity(Room room) {
         return new RoomDTO(
                 room.getRoomID(),

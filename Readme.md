@@ -1,4 +1,3 @@
-
 ## 🛡️ Reguli de Acces (Access Control)
 
 *   **Acces Public (`permitAll`)**: Orice vizitator poate accesa rutele care încep cu `/api/auth/**` (pentru a se înregistra sau a se loga) și paginile de documentație.
@@ -59,13 +58,15 @@ Welcome to the admin dashboard!
 Toate endpoint-urile pot fi testate interactiv aici (trebuie sa fii logat):
 🔗 [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
 
-***
+---
+
 * Docker:
-  * Install Docker Desktop: https://docs.docker.com/desktop/setup/install/windows-install/
-  * Open Docker Desktop
-  * Run BackendApplication
+    * Install Docker Desktop: https://docs.docker.com/desktop/setup/install/windows-install/
+    * Open Docker Desktop
+    * Run BackendApplication
 
 ## API Endpoints
+
 ### Get All Rooms
 ```http
 GET /api/rooms
@@ -110,19 +111,26 @@ PUT /api/rooms/1
 ### Delete Room
 ```http
 DELETE /api/rooms/1
+```
+
+---
+
+* Docker:
     * Install Docker Desktop: https://docs.docker.com/desktop/setup/install/windows-install/
     * Open Docker Desktop
     * Run BackendApplication
 
 ## API Endpoints
+
 ### Health Check
 ```http
 GET /api/users/ping
 ```
 Response
 ```plain text
- OK
+OK
 ```
+
 ### Get All Users
 ```http
 GET /api/users/all
@@ -140,6 +148,7 @@ POST /api/users/create
   "phoneNumber": "293829384"
 }
 ```
+
 ### Update user
 ```http
 PUT /api/pets/update/1
@@ -154,3 +163,79 @@ PUT /api/pets/update/1
 ```http
 DELETE /api/users/delete/1
 ```
+
+---
+
+## 📅 Bookings
+> Toate endpoint-urile de bookings necesită autentificare.
+
+### Get All Bookings
+```http
+GET /api/bookings
+```
+**Response:**
+```json
+[
+  {
+    "bookingId": 1,
+    "checkInDate": "2025-01-10",
+    "checkOutDate": "2025-01-15",
+    "totalPrice": 500.00,
+    "roomIds": [1],
+    "rooms": [
+      {
+        "id": 1,
+        "price": 100.00,
+        "capacity": 2,
+        "roomNumber": "101",
+        "petFriendly": false
+      }
+    ],
+    "user": {
+      "userId": 1,
+      "username": "razvan",
+      "role": "USER",
+      "phoneNumber": "0749293596"
+    }
+  }
+]
+```
+
+### Create Booking
+```http
+POST /api/bookings
+```
+**Request Body (JSON):**
+```json
+{
+  "checkInDate": "2025-01-10",
+  "checkOutDate": "2025-01-15",
+  "roomIds": [1],
+  "user": {
+    "userId": 1
+  }
+}
+```
+> `totalPrice` is calculated automatically by the server based on the rooms and dates.
+
+### Update Booking
+```http
+PUT /api/bookings/{bookingId}
+```
+**Request Body (JSON):**
+```json
+{
+  "checkInDate": "2025-02-10",
+  "checkOutDate": "2025-02-15",
+  "roomIds": [2],
+  "user": {
+    "userId": 1
+  }
+}
+```
+
+### Delete Booking
+```http
+DELETE /api/bookings/{bookingId}
+```
+**Response:** Returns the deleted booking object.

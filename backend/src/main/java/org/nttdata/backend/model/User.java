@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,4 +29,6 @@ public class User {
     private Role role;
     private String phoneNumber;
 
+    @OneToMany(mappedBy = "user")
+    private List<Booking> bookings = new ArrayList<>();
 }
