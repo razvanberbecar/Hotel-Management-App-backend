@@ -28,27 +28,42 @@ public class UserService {
         LOGGER.debug("user with id {} was inserted in db", user.getUserId());
         return userSaved.getUserId();
     }
-  
-   public UserDTO update(Long id, UserDTO userDTO){
-        User user = UserMapper.mapUserDTOToUser(getUserById(id));
-       if(userDTO.password() != null){ user.setPassword(Objects.requireNonNull(passwordEncoder.encode(userDTO.password()))); }
-        if(userDTO.role() != null){user.setRole(userDTO.role());}
-        if(userDTO.phoneNumber() != null){user.setPhoneNumber(userDTO.phoneNumber());}
 
-        User updatedUser = userRepository.save(user);
+    public UserDTO update(Long id, UserDTO userDTO) {
+        User existingUser = userRepository.findById(id).orElseThrow(() -> {
+            LOGGER.error("user with id {} was not found", id);
+            return new NoSuchElementException("user not found");
+        });
+
+        if (userDTO.username() != null) {
+            existingUser.setUsername(userDTO.username());
+        }
+
+        if (userDTO.password() != null && !userDTO.password().isBlank()) {
+            existingUser.setPassword(passwordEncoder.encode(userDTO.password()));
+        }
+
+        if (userDTO.role() != null) {
+            existingUser.setRole(userDTO.role());
+        }
+
+        if (userDTO.phoneNumber() != null) {
+            existingUser.setPhoneNumber(userDTO.phoneNumber());
+        }
+
+        User updatedUser = userRepository.save(existingUser);
+
         LOGGER.info("user with id {} was updated successfully", id);
         return UserMapper.mapUserToUserDTO(updatedUser);
     }
 
-    public void delete(Long id){
-        if (userRepository.findById(id).isEmpty()){
+    public void delete(Long id) {
+        User user = userRepository.findById(id).orElseThrow(() -> {
             LOGGER.error("user with id {} was not found", id);
-            throw new NoSuchElementException("user not found");
-        }
-
-        userRepository.deleteById(id);
+            return new NoSuchElementException("user not found");
+        });
+        userRepository.delete(user);
         LOGGER.info("user with id {} was deleted successfully", id);
-
     }
 
     public List<UserDTO> findAll(){

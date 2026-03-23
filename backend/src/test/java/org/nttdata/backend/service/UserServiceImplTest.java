@@ -85,7 +85,6 @@ class UserServiceImplTest {
 
     @Test
     void shouldUpdateUser() {
-
         User existingUser = new User();
         existingUser.setUserId(1L);
         existingUser.setUsername("admin");
@@ -101,9 +100,10 @@ class UserServiceImplTest {
         updatedUser.setPhoneNumber("0712345678");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.encode("newpass")).thenReturn("newpass");
         when(userRepository.save(any(User.class))).thenReturn(updatedUser);
 
-        UserDTO updateDTO = new UserDTO(1L,"admin","newpass",Role.ADMIN,"0712345678");
+        UserDTO updateDTO = new UserDTO(1L, "admin", "newpass", Role.ADMIN, "0712345678");
 
         UserDTO result = userService.update(1L, updateDTO);
 
@@ -122,7 +122,7 @@ class UserServiceImplTest {
 
         userService.delete(1L);
 
-        verify(userRepository).deleteById(1L);
+        verify(userRepository).delete(user);
     }
 
     @Test

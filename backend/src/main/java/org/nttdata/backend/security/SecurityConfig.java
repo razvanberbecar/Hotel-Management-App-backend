@@ -30,9 +30,10 @@ public class SecurityConfig{
     SecurityFilterChain securityFilerChain(HttpSecurity http)throws Exception{
         http.csrf(csrf->csrf.disable())
                 .authorizeHttpRequests(auth->auth
-                        .requestMatchers("/api/users/create", "/api/users/generateToken").permitAll()
+                        .requestMatchers("/api/users/create", "/api/users/generateToken","/error").permitAll()
                         .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
                         .requestMatchers("/auth/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/users/update/**", "/api/users/delete/**", "/api/users/all").authenticated()
 
                         // All other endpoints require authentication
                         .anyRequest().authenticated())
