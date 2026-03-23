@@ -31,7 +31,7 @@ public class UserService {
   
    public UserDTO update(Long id, UserDTO userDTO){
         User user = UserMapper.mapUserDTOToUser(getUserById(id));
-        if(userDTO.password() != null){user.setPassword(userDTO.password());}
+       if(userDTO.password() != null){ user.setPassword(Objects.requireNonNull(passwordEncoder.encode(userDTO.password()))); }
         if(userDTO.role() != null){user.setRole(userDTO.role());}
         if(userDTO.phoneNumber() != null){user.setPhoneNumber(userDTO.phoneNumber());}
 

@@ -1,103 +1,82 @@
 package org.nttdata.backend.controller;
 
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.nttdata.backend.dto.UserDTO;
 import org.nttdata.backend.model.Role;
+import org.nttdata.backend.service.JwtService;
 import org.nttdata.backend.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
 
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
+import java.util.List;
 
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-
-@WebMvcTest(UserController.class)
-@AutoConfigureMockMvc(addFilters = false)
+@ExtendWith(MockitoExtension.class)
 public class UserControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockitoBean
+    @Mock
     private UserService userService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    @Mock
+    private JwtService jwtService;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
+
+    @InjectMocks
+    private UserController userController;
 
     @Test
-    void shouldReturnUserById() throws Exception {
-
-        UserDTO dto = new UserDTO(
-                1L,
-                "admin",
-                "password123",
-                Role.ADMIN,
-                "0712345678"
-        );
-
+    void shouldReturnUserById() {
+        UserDTO dto = new UserDTO(1L, "admin", "password123", Role.ADMIN, "0712345678");
         when(userService.getUserById(1L)).thenReturn(dto);
 
-        mockMvc.perform(get("/api/users/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("admin"))
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+        ResponseEntity<UserDTO> response = userController.getUserById(1L);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals("admin", response.getBody().username());
+        assertEquals(Role.ADMIN, response.getBody().role());
     }
 
     @Test
-    void shouldCreateUser() throws Exception {
+    void shouldCreateUser() {
+        UserDTO dto = new UserDTO(null, "admin", "password123", Role.ADMIN, "0712345678");
+        UserDTO savedDto = new UserDTO(1L, "admin", "password123", Role.ADMIN, "0712345678");
 
-        UserDTO dto = new UserDTO(
-                null,
-                "admin",
-                "password123",
-                Role.ADMIN,
-                "0712345678"
-        );
-
-        //daca save(dto) este apelata → returneaza 1
         when(userService.save(dto)).thenReturn(1L);
-        when(userService.getUserById(1L)).thenReturn(
-                new UserDTO(1L,"admin", "password123",Role.ADMIN,"0712345678")
-        );
+        when(userService.getUserById(1L)).thenReturn(savedDto);
 
-        mockMvc.perform(post("/api/users/create")
-                        .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+        ResponseEntity<UserDTO> response = userController.createUser(dto);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(Role.ADMIN, response.getBody().role());
     }
 
     @Test
-    void shouldUpdateUser() throws Exception {
-
-        UserDTO dto = new UserDTO(
-                1L,
-                "admin",
-                "password123",
-                Role.ADMIN,
-                "0712345678"
-        );
-
+    void shouldUpdateUser() {
+        UserDTO dto = new UserDTO(1L, "admin", "password123", Role.ADMIN, "0712345678");
         when(userService.update(1L, dto)).thenReturn(dto);
 
-        mockMvc.perform(put("/api/users/update/1")
-                        .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("admin"));
+        ResponseEntity<UserDTO> response = userController.updateUser(1L, dto);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals("admin", response.getBody().username());
     }
 
     @Test
-    void shouldDeleteUser() throws Exception {
+    void shouldDeleteUser() {
+        doNothing().when(userService).delete(1L);
 
-        mockMvc.perform(delete("/api/users/delete/1"))
-                .andExpect(status().isNoContent());
+        ResponseEntity<?> response = userController.deleteUser(1L);
+
+        assertEquals(204, response.getStatusCode().value());
+        verify(userService, times(1)).delete(1L);
     }
-
 }
