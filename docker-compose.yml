@@ -3,7 +3,7 @@ services:
     image: postgres:16
     container_name: ntthotel-database
     ports:
-      - "5433:5432"
+      - "5432:5432"
     environment:
       POSTGRES_PASSWORD: ntt
       POSTGRES_USER: ntt
