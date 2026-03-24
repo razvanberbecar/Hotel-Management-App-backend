@@ -63,37 +63,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-//    public ResponseEntity<UserDTO> updateUser(Long id, UserDTO userDTO) {
-//        // 1. Fetch the existing entity from the DB (this object is "managed")
-//        User existingUser = userRepository.findById(id).orElseThrow(() -> {
-//            return new NoSuchElementException("user not found");
-//        });
-//
-//        // 2. Update the fields of the MANAGED entity
-//        if (userDTO.username() != null) {
-//            existingUser.setUsername(userDTO.username());
-//        }
-//
-//        if (userDTO.password() != null && !userDTO.password().isBlank()) {
-//            existingUser.setPassword(passwordEncoder.encode(userDTO.password()));
-//        }
-//
-//        if (userDTO.role() != null) {
-//            existingUser.setRole(userDTO.role());
-//        }
-//
-//        if (userDTO.phoneNumber() != null) {
-//            existingUser.setPhoneNumber(userDTO.phoneNumber());
-//        }
-//
-//        // 3. Save the managed entity (Hibernate will now perform an UPDATE)
-//        User updatedUser = userRepository.save(existingUser);
-//
-//        UserDTO updatedUserDTO = UserMapper.mapUserToUserDTO(updatedUser);
-//        return ResponseEntity.ok(updatedUserDTO);
-//    }
-
-
     @PostMapping("/generateToken")
     public String authenticateAndGenerateToken(@RequestBody AuthRequest authRequest){
 
