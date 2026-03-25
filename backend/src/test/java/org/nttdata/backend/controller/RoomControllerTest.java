@@ -9,12 +9,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.nttdata.backend.dto.RoomDTO;
+import org.nttdata.backend.filter.RoomFilter;
 import org.nttdata.backend.service.RoomService;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -60,15 +63,23 @@ class RoomControllerTest {
     void testGetRooms() throws Exception {
         RoomDTO room = new RoomDTO(2L, new BigDecimal("250.00"), 2, "102", true);
 
-        when(roomService.getAllRooms(true, 2, new BigDecimal("500"))).thenReturn(List.of(room));
+        when(roomService.getAllRooms(any(RoomFilter.class))).thenReturn(List.of(room));
 
         mockMvc.perform(get("/api/rooms")
                         .param("petFriendly", "true")
+                        .param("minPrice", "100")
                         .param("minCapacity", "2")
                         .param("maxPrice", "500"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].roomID").value(2))
                 .andExpect(jsonPath("$[0].roomNumber").value("102"));
+
+        verify(roomService).getAllRooms(argThat(filter ->
+                Boolean.TRUE.equals(filter.getPetFriendly())
+                        && new BigDecimal("100").compareTo(filter.getMinPrice()) == 0
+                        && new BigDecimal("500").compareTo(filter.getMaxPrice()) == 0
+                        && Integer.valueOf(2).equals(filter.getMinCapacity())
+        ));
     }
 
     @Test

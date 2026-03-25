@@ -1,8 +1,8 @@
 package org.nttdata.backend.controller;
 
-import java.math.BigDecimal;
 import java.util.List;
 import org.nttdata.backend.dto.RoomDTO;
+import org.nttdata.backend.filter.RoomFilter;
 import org.nttdata.backend.service.RoomService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,11 +19,9 @@ public class RoomController {
 
     @GetMapping
     public List<RoomDTO> getRooms(
-            @RequestParam(required = false) Boolean petFriendly,
-            @RequestParam(required = false) Integer minCapacity,
-            @RequestParam(required = false) BigDecimal maxPrice
+            @ModelAttribute RoomFilter filter
     ) {
-        return roomService.getAllRooms(petFriendly, minCapacity, maxPrice);
+        return roomService.getAllRooms(filter);
     }
 
     @GetMapping("/{roomID}")
