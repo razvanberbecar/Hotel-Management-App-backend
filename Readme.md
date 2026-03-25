@@ -124,8 +124,14 @@ GET /api/rooms
 
 Optional filters:
 ```http
-GET /api/rooms?petFriendly=true&minCapacity=2&maxPrice=500
+GET /api/rooms?petFriendly=true&minPrice=100&maxPrice=500&minCapacity=2
 ```
+
+Supported filters:
+- `petFriendly`
+- `minPrice`
+- `maxPrice`
+- `minCapacity`
 
 ### Get Room By Id
 ```http
@@ -223,6 +229,17 @@ DELETE /api/users/delete/1
 ```http
 GET /api/bookings
 ```
+
+Optional filters:
+```http
+GET /api/bookings?userId=1&checkInFrom=2025-01-01&checkOutTo=2025-01-31
+```
+
+Supported filters:
+- `userId`
+- `checkInFrom`
+- `checkOutTo`
+
 **Response:**
 ```json
 [

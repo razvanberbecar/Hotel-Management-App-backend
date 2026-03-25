@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
 import org.nttdata.backend.dto.RoomDTO;
+import org.nttdata.backend.filter.RoomFilter;
 import org.nttdata.backend.model.Room;
 import org.nttdata.backend.repository.RoomRepository;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,25 @@ public class RoomService {
                 );
 
         return rooms.stream()
+                .sorted(Comparator.comparing(Room::getRoomNumber, String.CASE_INSENSITIVE_ORDER))
+                .map(RoomDTO::fromEntity)
+                .toList();
+    }
+
+    public List<RoomDTO> getAllRooms(RoomFilter filter) {
+        RoomFilter safeFilter = filter == null ? new RoomFilter() : filter;
+        BigDecimal minPrice = safeFilter.getMinPrice() == null ? BigDecimal.ZERO : safeFilter.getMinPrice();
+        BigDecimal maxPrice = safeFilter.getMaxPrice() == null ? MAX_PRICE_FALLBACK : safeFilter.getMaxPrice();
+        Integer minCapacity = safeFilter.getMinCapacity() == null ? 1 : safeFilter.getMinCapacity();
+        Boolean petFriendly = safeFilter.getPetFriendly();
+
+        validateAdvancedSearchFilters(minPrice, maxPrice, minCapacity);
+
+        return roomRepository.findAll().stream()
+                .filter(room -> petFriendly == null || room.isPetFriendly() == petFriendly)
+                .filter(room -> room.getPrice().compareTo(minPrice) >= 0)
+                .filter(room -> room.getPrice().compareTo(maxPrice) <= 0)
+                .filter(room -> room.getCapacity() >= minCapacity)
                 .sorted(Comparator.comparing(Room::getRoomNumber, String.CASE_INSENSITIVE_ORDER))
                 .map(RoomDTO::fromEntity)
                 .toList();
@@ -146,6 +166,24 @@ public class RoomService {
 
         if (maxPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(BAD_REQUEST, "maxPrice must be greater than or equal to 0");
+        }
+    }
+
+    private void validateAdvancedSearchFilters(BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity) {
+        if (minPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ResponseStatusException(BAD_REQUEST, "minPrice must be greater than or equal to 0");
+        }
+
+        if (maxPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ResponseStatusException(BAD_REQUEST, "maxPrice must be greater than or equal to 0");
+        }
+
+        if (minPrice.compareTo(maxPrice) > 0) {
+            throw new ResponseStatusException(BAD_REQUEST, "minPrice must be less than or equal to maxPrice");
+        }
+
+        if (minCapacity < 1) {
+            throw new ResponseStatusException(BAD_REQUEST, "minCapacity must be at least 1");
         }
     }
 
