@@ -8,33 +8,83 @@
 
 ## 📍 API Endpoints
 
-### User Registration
-Creează un cont nou cu rolul implicit de `USER`. Acest endpoint este **public**.
+## 🔐 JWT Authentication
 
+This API uses **JWT (JSON Web Token)** for authentication. Unlike session-based login, JWT is stateless — you must include a token in every request to protected endpoints.
+
+### Step 1 — Create a User
 ```http
-POST /api/auth/register
+POST /api/users/create
 ```
-**Request Body (JSON):**
 ```json
 {
-  "username": "razvan",
-  "password": "secretPassword2025",
-  "phoneNumber": "0749293596"
+  "username": "David",
+  "password": "Parola123",
+  "role": "USER",
+  "phoneNumber": "0756535"
 }
 ```
 
-### Login
-Autentificarea se face prin **form-data**. Endpoint-ul este **public**.
+> To create an **admin** user, set `"role": "ADMIN"`.
 
+---
+
+### Step 2 — Generate a Token (Login)
 ```http
-POST /api/auth/login
+POST /api/users/generateToken
 ```
-**Form Parameters (x-www-form-urlencoded):**
-* `username`: admin (sau user-ul creat)
-* `password`: admin
+```json
+{
+  "username": "David",
+  "password": "Parola123"
+}
+```
 
-### Logout
-Închide sesiunea curentă. Endpoint-ul este **public**.
+**Response:**
+```text
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJEYXZpZCIsImlhdCI6...
+```
+
+> Copy this token — you will need it for all protected requests.
+
+---
+
+### Step 3 — Use the Token
+
+Include the token in the `Authorization` header of every request:
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+```
+
+#### In Postman:
+1. Go to the **Authorization** tab
+2. Select **Bearer Token** from the dropdown
+3. Paste your token in the **Token** field
+
+#### In code (e.g. fetch):
+```javascript
+fetch("http://localhost:8080/api/users/all", {
+  headers: {
+    "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
+  }
+})
+```
+
+---
+
+### Token Expiry
+
+Tokens are valid for **30 minutes**. After expiry, repeat Step 2 to get a new token.
+
+---
+
+### Access Levels
+
+| Role | Can Access |
+|------|-----------|
+| No token | `/api/users/create`, `/api/users/generateToken` only |
+| `USER` token | `/auth/user/**` and all authenticated endpoints |
+| `ADMIN` token | `/auth/admin/**` and all authenticated endpoints |
 
 ```http
 POST /api/auth/logout
@@ -74,8 +124,14 @@ GET /api/rooms
 
 Optional filters:
 ```http
-GET /api/rooms?petFriendly=true&minCapacity=2&maxPrice=500
+GET /api/rooms?petFriendly=true&minPrice=100&maxPrice=500&minCapacity=2
 ```
+
+Supported filters:
+- `petFriendly`
+- `minPrice`
+- `maxPrice`
+- `minCapacity`
 
 ### Get Room By Id
 ```http
@@ -173,6 +229,17 @@ DELETE /api/users/delete/1
 ```http
 GET /api/bookings
 ```
+
+Optional filters:
+```http
+GET /api/bookings?userId=1&checkInFrom=2025-01-01&checkOutTo=2025-01-31
+```
+
+Supported filters:
+- `userId`
+- `checkInFrom`
+- `checkOutTo`
+
 **Response:**
 ```json
 [

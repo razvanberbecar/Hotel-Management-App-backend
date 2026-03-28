@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Test;
 import org.nttdata.backend.dto.BookingDTO;
 import org.nttdata.backend.dto.RoomDTO;
 import org.nttdata.backend.dto.UserDTO;
+import org.nttdata.backend.filter.BookingFilter;
 import org.nttdata.backend.model.Role;
+import org.nttdata.backend.security.UserDetailsServiceImpl;
 import org.nttdata.backend.service.BookingService;
+import org.nttdata.backend.service.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -22,13 +26,15 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@AutoConfigureMockMvc
 @WebMvcTest(BookingController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class BookingControllerTest {
 
     @Autowired
@@ -36,6 +42,15 @@ class BookingControllerTest {
 
     @MockitoBean
     private BookingService bookingService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private AuthenticationManager authenticationManager;
+
+    @MockitoBean
+    private UserDetailsServiceImpl userDetailsService;
 
     private final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
@@ -82,17 +97,34 @@ class BookingControllerTest {
     void getAllBookings_returnsBothBookings() throws Exception {
         BookingDTO booking1 = createTestBookingDTO(1L);
         BookingDTO booking2 = createTestBookingDTO(2L);
-        when(bookingService.getAllBookings()).thenReturn(List.of(booking1, booking2));
+        when(bookingService.getAllBookings(any(BookingFilter.class))).thenReturn(List.of(booking1, booking2));
 
         MvcResult result = mockMvc.perform(get("/api/bookings"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         List<BookingDTO> response = parseBookingList(result);
-
         assertEquals(2, response.size());
         assertEquals(1L, response.get(0).getBookingId());
         assertEquals(2L, response.get(1).getBookingId());
+    }
+
+    @Test
+    void getAllBookings_bindsBookingFiltersFromQueryParams() throws Exception {
+        BookingDTO booking = createTestBookingDTO(1L);
+        when(bookingService.getAllBookings(any(BookingFilter.class))).thenReturn(List.of(booking));
+
+        mockMvc.perform(get("/api/bookings")
+                        .param("userId", "1")
+                        .param("checkInFrom", "2025-01-01")
+                        .param("checkOutTo", "2025-01-31"))
+                .andExpect(status().isOk());
+
+        verify(bookingService).getAllBookings(argThat(filter ->
+                Long.valueOf(1L).equals(filter.getUserId())
+                        && LocalDate.of(2025, 1, 1).equals(filter.getCheckInFrom())
+                        && LocalDate.of(2025, 1, 31).equals(filter.getCheckOutTo())
+        ));
     }
 
     @Test
@@ -108,7 +140,6 @@ class BookingControllerTest {
                 .andReturn();
 
         BookingDTO response = parseBooking(result);
-
         assertEquals(1L, response.getBookingId());
         assertEquals(LocalDate.of(2025, 1, 10), response.getCheckInDate());
         assertEquals(LocalDate.of(2025, 1, 15), response.getCheckOutDate());
@@ -125,7 +156,6 @@ class BookingControllerTest {
                 .andReturn();
 
         BookingDTO response = parseBooking(result);
-
         assertEquals(1L, response.getBookingId());
         assertEquals(LocalDate.of(2025, 1, 10), response.getCheckInDate());
     }
@@ -149,7 +179,6 @@ class BookingControllerTest {
                 .andReturn();
 
         BookingDTO response = parseBooking(result);
-
         assertEquals(1L, response.getBookingId());
         assertEquals(LocalDate.of(2025, 2, 10), response.getCheckInDate());
         assertEquals(LocalDate.of(2025, 2, 15), response.getCheckOutDate());
@@ -176,16 +205,14 @@ class BookingControllerTest {
                 .andReturn();
 
         BookingDTO response = parseBooking(result);
-
         assertEquals(1L, response.getBookingId());
-
         assertEquals(1, response.getRooms().size());
+
         RoomDTO updatedRoom = response.getRooms().get(0);
         assertEquals(2L, updatedRoom.getRoomID());
         assertEquals("202", updatedRoom.getRoomNumber());
         assertEquals(new BigDecimal("200.00"), updatedRoom.getPrice());
         assertEquals(4, updatedRoom.getCapacity());
-
         assertEquals(new BigDecimal("1000.00"), response.getTotalPrice());
     }
 }

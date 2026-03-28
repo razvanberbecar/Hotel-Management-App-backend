@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.nttdata.backend.dto.RoomDTO;
+import org.nttdata.backend.filter.RoomFilter;
 import org.nttdata.backend.model.Room;
 import org.nttdata.backend.repository.RoomRepository;
 import org.springframework.web.server.ResponseStatusException;
@@ -128,5 +129,31 @@ class RoomServiceTest {
         roomService.deleteRoom(7L);
 
         verify(roomRepository).delete(room);
+    }
+
+    @Test
+    void testGetAllRoomsUsingRoomFilter() {
+        Room matchingRoom = new Room(new BigDecimal("250.00"), 3, "103", true);
+        matchingRoom.setRoomID(3L);
+
+        Room wrongPrice = new Room(new BigDecimal("80.00"), 3, "104", true);
+        wrongPrice.setRoomID(4L);
+
+        Room wrongPetFriendly = new Room(new BigDecimal("250.00"), 3, "105", false);
+        wrongPetFriendly.setRoomID(5L);
+
+        when(roomRepository.findAll()).thenReturn(List.of(matchingRoom, wrongPrice, wrongPetFriendly));
+
+        RoomFilter filter = new RoomFilter();
+        filter.setMinPrice(new BigDecimal("100.00"));
+        filter.setMaxPrice(new BigDecimal("300.00"));
+        filter.setMinCapacity(2);
+        filter.setPetFriendly(true);
+
+        List<RoomDTO> result = roomService.getAllRooms(filter);
+
+        assertEquals(1, result.size());
+        assertEquals("103", result.getFirst().getRoomNumber());
+        assertEquals(true, result.getFirst().isPetFriendly());
     }
 }

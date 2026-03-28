@@ -2,6 +2,7 @@ package org.nttdata.backend.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.nttdata.backend.dto.BookingDTO;
+import org.nttdata.backend.filter.BookingFilter;
 import org.nttdata.backend.service.BookingService;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,8 +15,8 @@ public class BookingController {
     private final BookingService bookingService;
 
     @GetMapping
-    public List<BookingDTO> getAllBookings(){
-        return bookingService.getAllBookings();
+    public List<BookingDTO> getAllBookings(@ModelAttribute BookingFilter filter){
+        return bookingService.getAllBookings(filter);
     }
 
     @PostMapping
